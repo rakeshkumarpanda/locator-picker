@@ -4,7 +4,8 @@
 Locator Picker: Selenium and Playwright Locators
 
 ## Short description (max 132 characters)
-Hover any element to get unique Selenium and Playwright locators in Java, Python or JS/TS. Test your own locators. Free.
+The store takes this from the "description" in public/manifest.json:
+Hover any element to get Selenium and Playwright locators in Java, Python or JS/TS. Test your own locators and build Page Objects.
 
 ## Category
 Developer Tools
@@ -40,12 +41,10 @@ Help testers find and verify locators for web page elements for Selenium and Pla
 ## Data usage disclosure
 Does not collect or transmit any user data.
 
-## Screenshots to capture (1280x800)
-1. Hovering a login form, Selenium tab in Java, best badge visible.
-2. Playwright tab in Python with getByRole and getByLabel.
-3. Dropdown with the "one locator for all options" box.
-4. Test locator tab with a non-unique locator outlined on the page.
-5. Page Object tab with a generated class.
+## Images (in store/)
+- icon-128.png: store icon
+- screenshot-1-selenium.png to screenshot-5-pom.png: 1280x800 screenshots
+- promo-small-440x280.png: small promo tile
 
 ## Privacy policy URL
 Host PRIVACY.md (for example with GitHub Pages) and paste the link here.
