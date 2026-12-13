@@ -32,4 +32,4 @@ The current version has no analytics, tracking or ads. If a future version adds 
 
 ## Contact
 
-Open an issue on the project's GitHub repository.
+Contact Rakesh Kumar Panda through https://rakeshkumarpanda.github.io/.

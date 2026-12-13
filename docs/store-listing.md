@@ -47,4 +47,4 @@ Does not collect or transmit any user data.
 - promo-small-440x280.png: small promo tile
 
 ## Privacy policy URL
-Host PRIVACY.md (for example with GitHub Pages) and paste the link here.
+https://rakeshkumarpanda.github.io/locator-picker/privacy.html

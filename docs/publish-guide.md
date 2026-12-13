@@ -23,7 +23,7 @@ Everything to upload is in the `store/` folder plus `locator-picker-1.0.0.zip` (
 - Permission justifications: copy activeTab, scripting, storage and host permission texts from `docs/store-listing.md`.
 - Remote code: "No, I am not using remote code".
 - Data usage: tick nothing (no data is collected), then tick the three certification boxes.
-- Privacy policy URL: the public link to `PRIVACY.md` or its hosted copy.
+- Privacy policy URL: https://rakeshkumarpanda.github.io/locator-picker/privacy.html
 
 ## 5. Distribution tab
 - Payments: free.
