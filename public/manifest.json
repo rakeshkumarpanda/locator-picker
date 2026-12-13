@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Locator Picker",
+  "version": "0.1.0",
+  "description": "Hover any element to get Selenium and Playwright locators in Java, Python or JS/TS. Click to pin, then copy.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Locator Picker (Alt+Shift+L)",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+L", "mac": "Alt+Shift+L" },
+      "description": "Turn the locator picker on or off"
+    }
+  }
+}
