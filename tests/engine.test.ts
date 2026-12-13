@@ -127,3 +127,11 @@ describe('formatting', () => {
     expect(formatLocator(pw('css', '#a'), 'js')).toBe("page.locator('#a')");
   });
 });
+
+describe('css quoting', () => {
+  it('uses single quotes so Java and Python strings stay clean', () => {
+    const { selenium } = generateLocators(document.querySelector('[data-testid="login-btn"]')!);
+    expect(find(selenium, 'By.cssSelector')!.value).toBe("[data-testid='login-btn']");
+    expect(formatLocator(find(selenium, 'By.cssSelector')!, 'java')).toBe(`driver.findElement(By.cssSelector("[data-testid='login-btn']"))`);
+  });
+});

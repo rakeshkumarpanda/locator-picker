@@ -25,9 +25,11 @@ export function cssEscape(value: string): string {
   return out;
 }
 
-/** Quote a value for a CSS attribute selector: [name="value"]. */
+/** Quote a value for a CSS attribute selector. Single quotes read better inside Java and Python strings. */
 export function cssString(value: string): string {
-  return '"' + value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\a ') + '"';
+  const body = value.replace(/\\/g, '\\\\').replace(/\n/g, '\\a ');
+  if (!value.includes("'")) return `'${body}'`;
+  return '"' + body.replace(/"/g, '\\"') + '"';
 }
 
 /** Quote a value as an XPath string literal, using concat() when needed. */
