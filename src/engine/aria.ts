@@ -77,7 +77,7 @@ function hasLabelAttr(el: Element): boolean {
 
 const NAME_FROM_CONTENT = new Set([
   'button', 'link', 'heading', 'cell', 'columnheader', 'rowheader', 'checkbox', 'radio',
-  'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'tab', 'treeitem', 'switch', 'tooltip', 'listitem', 'row',
+  'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'tab', 'treeitem', 'switch', 'tooltip',
 ]);
 
 /** Text of the label elements tied to a form control. */

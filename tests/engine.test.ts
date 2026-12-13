@@ -68,7 +68,9 @@ describe('selenium locators', () => {
     const css = find(selenium, 'By.cssSelector')!;
     expect(css.count).toBe(1);
     expect(document.querySelector(css.value)).toBe(li);
-    expect(find(selenium, 'XPath (text)')!.count).toBe(2);
+    // The text XPath would find the other "Two" first, so it is left out.
+    expect(find(selenium, 'XPath (text)')).toBeUndefined();
+    expect(find(selenium, 'XPath (sibling)')).toMatchObject({ value: "//li[normalize-space()='Two']/following-sibling::li[1]", count: 1 });
     expect(find(selenium, 'XPath (relative)')).toMatchObject({ value: "//ul[contains(@class,'items')]/li[3]", count: 1 });
   });
 
@@ -105,9 +107,9 @@ describe('playwright locators', () => {
 });
 
 describe('formatting', () => {
-  const sel = (strategy: Locator['strategy'], value: string): Locator => ({ framework: 'selenium', strategy, label: '', value, count: 1 });
+  const sel = (strategy: Locator['strategy'], value: string): Locator => ({ framework: 'selenium', strategy, label: '', value, count: 1, score: 50 });
   const pw = (strategy: Locator['strategy'], value: string, extra: Partial<Locator> = {}): Locator =>
-    ({ framework: 'playwright', strategy, label: '', value, count: 1, ...extra });
+    ({ framework: 'playwright', strategy, label: '', value, count: 1, score: 50, ...extra });
 
   it('formats Selenium for each language', () => {
     expect(formatLocator(sel('id', 'user'), 'java')).toBe('driver.findElement(By.id("user"))');

@@ -20,8 +20,21 @@ export interface Locator {
   name?: string;
   /** Whether Playwright should match the text or name exactly. */
   exact?: boolean;
-  /** How many elements on the page this locator matches. */
+  /** How many elements this locator matches (inside its shadow root, if any). */
   count: number;
+  /** Stability score from 0 to 100. Higher means less likely to break. */
+  score: number;
+  /** CSS selectors of the shadow hosts to pass through, outermost first. */
+  hosts?: string[];
+}
+
+export interface LocatorSet {
+  selenium: Locator[];
+  playwright: Locator[];
+  /** True when the element sits inside a closed shadow root that test tools cannot reach. */
+  closedShadow: boolean;
+  /** Notes to show above the list, e.g. why XPath is missing. */
+  notes: string[];
 }
 
 export const LANG_LABELS: Record<Lang, string> = {

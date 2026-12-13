@@ -4,14 +4,19 @@ A Chrome extension for QA engineers. Hover any element on a web page and get rea
 
 ## Features
 
-- Hover to inspect. The element gets an outline and the panel lists every locator for it.
-- Click to pin the element, then copy as many locators as you need. Esc unpins, Esc again closes.
-- Selenium: By.id, By.name, By.className, By.tagName, By.linkText, By.partialLinkText, By.cssSelector and several XPath styles (attribute, text, contains text, relative, absolute).
-- Playwright: getByRole, getByText, getByLabel, getByPlaceholder, getByAltText, getByTitle, getByTestId, plus CSS and XPath locators.
-- Each locator shows how many elements it matches on the page. Unique locators are listed first.
-- Generated ids and CSS-in-JS class names (for example `css-1x2y3z`, `:r1:`) are skipped because they change between builds.
-- Language choice (Java, Python, JS/TS) and the Selenium/Playwright tab are remembered.
-- Needs no host permissions. It only runs on the tab where you click the icon.
+- Hover to inspect. The element gets an outline and the panel lists every locator for it. Click to pin, Esc unpins, Esc again closes.
+- Selenium: By.id, By.name, By.className, By.tagName, By.linkText, By.partialLinkText, CSS selectors (id, attribute like `button[value='yes']`, class, path) and XPath (attribute, text, contains text, label, sibling, ancestor + text, starts-with, relative, absolute).
+- Playwright: getByRole, getByText, getByLabel, getByPlaceholder, getByAltText, getByTitle, getByTestId, plus CSS and XPath. Hidden elements and exact matching follow Playwright's rules.
+- Every locator shows how many elements it matches. Unique and stable locators come first, and the top one is marked best.
+- Dropdowns, radio groups and Yes/No buttons: one dynamic locator for all options (Select class, selectOption, CSS by attribute, XPath by text, getByRole), with the option as a variable.
+- Iframes: Selenium code switches into the frame, Playwright code uses frameLocator.
+- Shadow DOM: Selenium code goes through getShadowRoot(), Playwright code chains locators.
+- Test locator tab: type any Selenium or Playwright locator (Java, Python or JS/TS) or plain CSS/XPath. It says if it is unique, outlines all matches, and suggests working locators when nothing matches.
+- Page Object tab: pin a form and get a Page Object class with fields and action methods.
+- AI assist tab: explains the best locator and reviews yours with Chrome's built-in on-device AI. No API key, nothing leaves the browser. Everything else works without it.
+- Generated ids and CSS-in-JS class names are skipped or ranked low because they change between builds.
+- Language (Java, Python, JS/TS) and tool are remembered. Settings page for defaults and cross-site iframes.
+- Needs no host permissions by default. It only runs on the tab where you click the icon.
 
 ## Use it
 
@@ -30,12 +35,10 @@ A Chrome extension for QA engineers. Hover any element on a web page and get rea
 
 - `src/background.ts` injects the picker when you click the icon or press the shortcut.
 - `src/content/` holds the hover overlay and the panel (rendered in a shadow root so page styles cannot leak in).
-- `src/engine/` builds the locators (`generate.ts`), works out ARIA roles and names (`aria.ts`) and turns them into code (`format.ts`).
+- `src/engine/` builds the locators (`generate.ts`), works out ARIA roles and names (`aria.ts`), turns them into code (`format.ts`), finds option groups (`options.ts`), tests typed locators (`tester.ts`), suggests fixes (`fixer.ts`) and builds Page Objects (`pageobject.ts`).
+- `src/ai/` is the AI assist page and `src/options/` the settings page.
 - `public/` holds the manifest and icons.
 
-## Roadmap
+## Privacy
 
-1. Hover panel and core locators (done)
-2. Full locator engine: more XPath axes, iframes, shadow DOM, stability ranking
-3. Free on-device AI with Chrome's built-in model: best-pick explanation, broken locator fixer, Page Object generator
-4. Tests on sample pages and Chrome Web Store release
+See [PRIVACY.md](PRIVACY.md). The store listing draft is in [docs/store-listing.md](docs/store-listing.md).

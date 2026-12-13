@@ -44,7 +44,7 @@ export function normalizeText(text: string | null | undefined): string {
   return (text ?? '').replace(/\s+/g, ' ').trim();
 }
 
-export function countCss(root: Document, selector: string): number {
+export function countCss(root: Document | ShadowRoot | Element, selector: string): number {
   try {
     return root.querySelectorAll(selector).length;
   } catch {

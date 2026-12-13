@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Locator Picker settings</title>
+<style>
+  body { font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a; max-width: 640px; margin: 32px auto; padding: 0 16px; }
+  h1 { font-size: 20px; } h2 { font-size: 15px; margin-top: 28px; }
+  label { display: block; margin: 8px 0; }
+  select { font: inherit; padding: 2px 6px; }
+  button { font: inherit; border: 1px solid #2563eb; background: #2563eb; color: #fff; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+  button.secondary { background: #fff; color: #2563eb; }
+  .note { color: #475569; font-size: 13px; }
+  #permState { font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Locator Picker settings</h1>
+
+<h2>Defaults</h2>
+<label>Code language
+  <select id="lang"><option value="java">Java</option><option value="python">Python</option><option value="js">JS/TS</option></select>
+</label>
+<label>Tool
+  <select id="framework"><option value="selenium">Selenium</option><option value="playwright">Playwright</option></select>
+</label>
+
+<h2>Iframes from other sites</h2>
+<p class="note">By default the picker only runs on the page where you click it, so it cannot see inside iframes loaded from another website (for example a payment form). Allow access to all sites to pick elements in those iframes too. Locator Picker never sends page content anywhere.</p>
+<p>Status: <span id="permState">checking...</span></p>
+<button id="grant">Allow all sites</button>
+<button id="revoke" class="secondary">Remove access</button>
+
+<h2>Keyboard shortcut</h2>
+<p class="note">The default is Alt+Shift+L. Change it at <code>chrome://extensions/shortcuts</code>.</p>
+<script src="options.js"></script>
+</body>
+</html>
