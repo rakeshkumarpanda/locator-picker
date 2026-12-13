@@ -1,6 +1,12 @@
 export const BOX_STYLES = `
 :host { all: initial; }
 * { box-sizing: border-box; }
+/* Page styles can reach the host element and leak inherited properties into it, so reset them here. */
+.panel, .tag, .box, .match {
+  letter-spacing: normal; word-spacing: normal; text-transform: none; text-shadow: none; text-indent: 0;
+  font-style: normal; font-variant: normal; text-align: left; direction: ltr; visibility: visible;
+  white-space: normal; writing-mode: horizontal-tb; color-scheme: light; cursor: default;
+}
 .box {
   position: fixed; pointer-events: none; z-index: 2147483646;
   border: 2px solid #2563eb; background: rgba(37, 99, 235, 0.12); border-radius: 2px;
@@ -8,7 +14,7 @@ export const BOX_STYLES = `
 }
 .box.pinned { border-color: #16a34a; background: rgba(22, 163, 74, 0.12); }
 .tag {
-  position: fixed; pointer-events: none; z-index: 2147483647; display: none;
+  position: fixed; line-height: 1.4; pointer-events: none; z-index: 2147483647; display: none;
   font: 600 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   background: #1e3a8a; color: #fff; padding: 2px 6px; border-radius: 3px; white-space: nowrap;
   max-width: 60vw; overflow: hidden; text-overflow: ellipsis;
@@ -20,17 +26,20 @@ export const BOX_STYLES = `
 `;
 
 export const PANEL_STYLES = `
-:host { all: initial; }
 * { box-sizing: border-box; }
 .panel {
-  position: fixed; bottom: 12px; z-index: 2147483647; width: 480px; max-width: calc(100vw - 24px);
+  position: fixed; right: 12px; bottom: 12px; z-index: 2147483647; width: 480px; max-width: calc(100vw - 24px);
   max-height: min(70vh, 560px); display: flex; flex-direction: column;
   font: 12px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #0f172a;
   background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
 }
-.panel.right { right: 12px; }
-.panel.left { left: 12px; }
+.panel.min > :not(.head) { display: none; }
+.head { cursor: move; user-select: none; touch-action: none; }
+.head select, .head button { cursor: pointer; }
+.panel > * { flex-shrink: 0; }
+.panel > .list, .panel > .pane { flex: 1 1 auto; min-height: 0; }
+.pane > * { flex-shrink: 0; }
 .head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
 .title { font-weight: 700; font-size: 13px; }
 .status { color: #475569; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -38,7 +47,8 @@ select, button { font: inherit; color: inherit; }
 select { border: 1px solid #cbd5e1; border-radius: 6px; padding: 2px 4px; background: #fff; }
 .iconbtn { border: none; background: none; cursor: pointer; font-size: 16px; line-height: 1; padding: 2px 4px; color: #475569; }
 .iconbtn:hover { color: #0f172a; }
-.tabs { display: flex; gap: 4px; padding: 6px 10px 0; border-bottom: 1px solid #e2e8f0; align-items: flex-end; }
+.tabs { display: flex; gap: 4px; padding: 6px 10px 0; border-bottom: 1px solid #e2e8f0; align-items: flex-end; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.tab, .pinbtn { white-space: nowrap; flex-shrink: 0; }
 .tab {
   border: 1px solid transparent; border-bottom: none; background: none; cursor: pointer;
   padding: 5px 10px; border-radius: 6px 6px 0 0; color: #475569; font-weight: 600;
@@ -49,7 +59,7 @@ select { border: 1px solid #cbd5e1; border-radius: 6px; padding: 2px 4px; backgr
   margin-bottom: 4px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px;
   padding: 2px 8px; cursor: pointer;
 }
-.el { padding: 6px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #334155; background: #f8fafc; border-bottom: 1px solid #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.el { padding: 6px 10px; font-size: 12px; line-height: 1.5; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #334155; background: #f8fafc; border-bottom: 1px solid #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list { overflow: auto; padding: 4px 0; }
 .row { padding: 6px 10px; border-bottom: 1px solid #f1f5f9; }
 .row:hover { background: #f8fafc; }

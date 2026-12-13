@@ -13,6 +13,7 @@ import type { Framework, Lang } from './types';
 
 const MARK = '__OPTION__';
 const MAX_ITEMS = 200;
+const FIELD_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT', 'IMG', 'IFRAME', 'svg']);
 
 export type GroupKind = 'select' | 'radio' | 'combobox' | 'list' | 'buttons';
 
@@ -160,14 +161,18 @@ export function detectOptionGroup(el: Element): OptionGroup | null {
   }
 
   // 4. A row or list of similar siblings: Yes/No buttons, custom dropdown items, menu items, tabs.
+  // Form fields are not options: a form with 11 text boxes is not an 11-option list.
+  if (FIELD_TAGS.has(el.tagName)) return null;
   let item: Element | null = el;
   for (let depth = 0; item && depth < 4; depth++, item = item.parentElement) {
     const parent = item.parentElement;
     if (!parent || parent === doc.body || parent === doc.documentElement) break;
+    if (FIELD_TAGS.has(item.tagName)) continue;
     const sig = signature(item);
     const siblings = Array.from(parent.children).filter((c) => signature(c) === sig);
     if (siblings.length < 2 || siblings.length > MAX_ITEMS) continue;
-    const texts = siblings.map(optionText);
+    // Options are told apart by their visible text.
+    const texts = siblings.map(text);
     const withText = texts.filter((t) => t && t.length <= 60);
     if (withText.length < siblings.length * 0.8 || new Set(withText).size < withText.length * 0.8) continue;
     // Skip big structural blocks such as article cards.
@@ -270,7 +275,7 @@ export function optionCode(g: OptionGroup, framework: Framework, lang: Lang, opt
       out.push({ label: `CSS by ${g.cssAttr} (any option)`, code: [...pre, ...open, optionDecl(value, lang), seleniumClick('css', templateExpr(g.css, lang), lang)].join('\n') });
     }
     if (g.xpath) {
-      out.push({ label: 'XPath by text (any option)', code: [...pre, ...open, optionDecl(option, lang), seleniumClick('xpath', templateExpr(g.xpath, lang), lang)].join('\n') });
+      out.push({ label: `XPath by ${g.xpath.includes('@value=') ? 'value' : 'text'} (any option)`, code: [...pre, ...open, optionDecl(option, lang), seleniumClick('xpath', templateExpr(g.xpath, lang), lang)].join('\n') });
     }
     if (g.kind === 'combobox' && !g.xpath && g.trigger) {
       // <datalist>: type the option into the input.

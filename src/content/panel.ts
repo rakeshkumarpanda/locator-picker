@@ -32,7 +32,13 @@ export interface AiContext {
 
 /** The panel in the top frame: locators, locator tester, Page Object and AI helper. */
 export class Panel {
-  private panel = h('div', { className: 'panel right' });
+  private panel = h('div', { className: 'panel' });
+  private head = h('div', { className: 'head', title: 'Drag to move' });
+  private minBtn = h('button', { className: 'iconbtn', title: 'Minimize' });
+  /** Position the user dragged the panel to, or null to place it automatically. */
+  private dragged: { x: number; y: number } | null = null;
+  private minimized = false;
+  private targetRect: DOMRect | null = null;
   private statusEl = h('span', { className: 'status' });
   private elInfo = h('div', { className: 'el' });
   private body = h('div', { className: 'list' });
@@ -115,8 +121,17 @@ export class Panel {
     const settings = h('button', { className: 'link', textContent: 'Settings' });
     settings.addEventListener('click', () => chrome.runtime.sendMessage({ type: 'openOptions' }));
 
+    this.minBtn.addEventListener('click', () => {
+      this.minimized = !this.minimized;
+      this.render();
+    });
+    this.head.append(h('span', { className: 'title', textContent: 'Locator Picker' }), this.statusEl, this.langSelect, this.minBtn, close);
+    this.enableDrag();
+    window.addEventListener('resize', () => this.place());
+    // Content changes height (test results, tabs), so re-place whenever the panel resizes.
+    new ResizeObserver(() => this.place()).observe(this.panel);
     this.panel.append(
-      h('div', { className: 'head' }, [h('span', { className: 'title', textContent: 'Locator Picker' }), this.statusEl, this.langSelect, close]),
+      this.head,
       tabRow,
       this.elInfo,
       this.body,
@@ -138,14 +153,12 @@ export class Panel {
     this.sel = sel;
     this.chosenOption = null;
     if (sel.pinned) this.agent.command({ cmd: 'pinned', owner: sel.agentId });
-    // Keep the panel on the side away from the element (top frame elements only).
-    const r = this.agent.currentRect();
-    if (r && !sel.frames.length) {
-      const onRight = r.left + r.width / 2 > window.innerWidth / 2;
-      this.panel.classList.toggle('left', onRight);
-      this.panel.classList.toggle('right', !onRight);
+    this.targetRect = this.elementRect(sel);
+    if (this.tab === 'test') {
+      this.renderHeader();
+      this.place();
+      return;
     }
-    if (this.tab === 'test') return this.renderHeader();
     this.render();
   }
 
@@ -161,7 +174,84 @@ export class Panel {
 
   // ------------------------------------------------------------- rendering
 
+  /** Where the selected element is on screen. For iframes, the outermost iframe stands in for it. */
+  private elementRect(sel: Selection): DOMRect | null {
+    if (!sel.frames.length) return this.agent.currentRect();
+    try {
+      return document.querySelector(sel.frames[0])?.getBoundingClientRect() ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Put the panel in the first corner that does not cover the element, unless the user moved it. */
+  private place(): void {
+    const p = this.panel;
+    const w = p.offsetWidth;
+    const hgt = p.offsetHeight;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const m = 12;
+    let x: number;
+    let y: number;
+    if (this.dragged) {
+      x = this.dragged.x;
+      y = this.dragged.y;
+    } else {
+      const corners = [
+        { x: vw - w - m, y: vh - hgt - m }, { x: m, y: vh - hgt - m },
+        { x: vw - w - m, y: m }, { x: m, y: m },
+      ];
+      const r = this.targetRect;
+      const overlap = (c: { x: number; y: number }) => {
+        if (!r) return 0;
+        const ox = Math.max(0, Math.min(c.x + w, r.right) - Math.max(c.x, r.left));
+        const oy = Math.max(0, Math.min(c.y + hgt, r.bottom) - Math.max(c.y, r.top));
+        return ox * oy;
+      };
+      const best = corners.find((c) => overlap(c) === 0) ?? [...corners].sort((a, b) => overlap(a) - overlap(b))[0];
+      x = best.x;
+      y = best.y;
+    }
+    // Always keep the whole panel on screen.
+    x = Math.min(Math.max(m, x), Math.max(m, vw - w - m));
+    y = Math.min(Math.max(m, y), Math.max(m, vh - hgt - m));
+    Object.assign(p.style, { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto' });
+  }
+
+  private enableDrag(): void {
+    let start: { px: number; py: number; x: number; y: number } | null = null;
+    this.head.addEventListener('pointerdown', (e) => {
+      if ((e.target as Element).closest('button, select')) return;
+      const r = this.panel.getBoundingClientRect();
+      start = { px: e.clientX, py: e.clientY, x: r.left, y: r.top };
+      this.head.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    this.head.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      this.dragged = { x: start.x + e.clientX - start.px, y: start.y + e.clientY - start.py };
+      this.place();
+    });
+    const end = (e: PointerEvent) => {
+      if (!start) return;
+      start = null;
+      this.head.releasePointerCapture(e.pointerId);
+    };
+    this.head.addEventListener('pointerup', end);
+    this.head.addEventListener('pointercancel', end);
+    // Double-click the header to let the panel place itself again.
+    this.head.addEventListener('dblclick', (e) => {
+      if ((e.target as Element).closest('button, select')) return;
+      this.dragged = null;
+      this.place();
+    });
+  }
+
   private renderHeader(): void {
+    this.panel.classList.toggle('min', this.minimized);
+    this.minBtn.textContent = this.minimized ? '\u25a1' : '\u2013';
+    this.minBtn.title = this.minimized ? 'Restore' : 'Minimize';
     for (const t of Object.keys(this.tabs) as Tab[]) this.tabs[t].classList.toggle('active', t === this.tab);
     const pinned = Boolean(this.sel?.pinned);
     this.statusEl.textContent = pinned ? 'Pinned' : 'Hovering';
@@ -173,6 +263,11 @@ export class Panel {
   }
 
   private render(): void {
+    this.renderBody();
+    this.place();
+  }
+
+  private renderBody(): void {
     this.renderHeader();
     this.body.replaceChildren();
     this.body.className = this.tab === 'selenium' || this.tab === 'playwright' ? 'list' : 'pane';

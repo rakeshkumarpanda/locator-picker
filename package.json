@@ -1,6 +1,6 @@
 {
   "name": "locator-picker",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Chrome extension: hover any element to get Selenium and Playwright locators in Java, Python or JS/TS.",
   "type": "module",

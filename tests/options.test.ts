@@ -105,3 +105,10 @@ describe('any data attribute', () => {
       `option = "no"\ndriver.find_element(By.CSS_SELECTOR, f"div.answer-group > button[data-answer='{option}']").click()`);
   });
 });
+
+describe('form fields are not options', () => {
+  it('does not turn a row of text boxes into a list', () => {
+    document.body.innerHTML = `<form>${['firstName', 'lastName', 'email', 'phone'].map((n) => `<input id="${n}" class="input" value="x${n}">`).join('')}</form>`;
+    expect(detectOptionGroup(document.getElementById('firstName')!)).toBeNull();
+  });
+});

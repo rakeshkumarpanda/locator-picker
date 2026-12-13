@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Locator Picker",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Hover any element to get Selenium and Playwright locators in Java, Python or JS/TS. Test your own locators and build Page Objects.",
   "permissions": [
     "activeTab",

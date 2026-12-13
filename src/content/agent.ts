@@ -48,6 +48,8 @@ export class Agent {
   onStop: () => void = () => {};
 
   start(): void {
+    // Inline !important beats any page rule that targets every element.
+    this.host.style.setProperty('all', 'initial', 'important');
     this.shadow.append(h('style', { textContent: BOX_STYLES }), this.box, this.tag, this.matchLayer);
     document.documentElement.append(this.host);
     window.addEventListener('mousemove', this.onMove, true);
