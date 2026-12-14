@@ -18,12 +18,28 @@ A Chrome extension for QA engineers. Hover any element on a web page and get rea
 - Language (Java, Python, JS/TS) and tool are remembered. Settings page for defaults and cross-site iframes.
 - Needs no host permissions by default. It only runs on the tab where you click the icon.
 
-## Use it
+## Install
 
+### From the download (no coding needed)
+1. Open the [latest release](https://github.com/rakeshkumarpanda/locator-picker/releases/latest) and download `locator-picker-<version>.zip`.
+2. Unzip it into a folder you will keep, for example `Documents/locator-picker`.
+3. Open `chrome://extensions` in Chrome and turn on **Developer mode** (top right).
+4. Click **Load unpacked** and choose the unzipped folder (the one that contains `manifest.json`).
+5. Pin Locator Picker from the puzzle icon in the toolbar.
+
+### From source
 1. `npm install`
 2. `npm run build`
-3. Open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and choose the `dist` folder.
-4. Open any page and click the toolbar icon or press Alt+Shift+L.
+3. Load the `dist` folder with **Load unpacked** as above.
+
+## Use it
+
+1. Open the page you are testing and click the toolbar icon, or press Alt+Shift+L.
+2. Pick your language (Java, Python or JS/TS) at the top of the panel.
+3. Hover an element to see its locators. Click to pin it, then press **Copy** on the one you want. The row marked **best** is unique and the most stable.
+4. **Test** tab: paste your own locator to see whether it is unique.
+5. **POM** tab: pin a form to get a Page Object class.
+6. Press Esc to unpin, and Esc again to close.
 
 ## Develop
 
