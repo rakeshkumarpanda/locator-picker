@@ -23,7 +23,7 @@ What you get:
 - Shadow DOM: the code goes through the shadow host (getShadowRoot or chained locators).
 - Test locator: paste your own locator in Selenium or Playwright syntax and see at once if it is unique. Matches are outlined on the page. If nothing matches, it suggests working locators for similar elements.
 - Page Object: pin a form and get a full Page Object class with every field, button and link.
-- AI assist (optional): explains which locator is safest and reviews your own locator, using the AI built into Chrome. It runs on your computer, needs no account or API key, and sends nothing anywhere.
+- Tips: the best locator comes with a one-line reason, and the Test tab warns about fragile locators such as absolute XPaths, indexes and generated ids.
 
 Private by design: no server, no tracking, no data collection. The picker only runs on the tab where you click it.
 

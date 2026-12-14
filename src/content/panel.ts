@@ -1,34 +1,27 @@
+import { lintLocator, whyBest } from '../engine/advice';
 import { formatLocator } from '../engine/format';
 import { suggestSimilar } from '../engine/fixer';
 import { generateLocators } from '../engine/generate';
 import { optionCode } from '../engine/options';
 import { formatPageObject } from '../engine/pageobject';
-import { testLocator, type TestResult } from '../engine/tester';
+import { testLocator } from '../engine/tester';
 import { LANG_LABELS, type Framework, type Lang, type Locator } from '../engine/types';
 import type { Agent } from './agent';
 import { describe, h, type Selection } from './messages';
 import { PANEL_STYLES } from './styles';
 
-type Tab = Framework | 'test' | 'page' | 'ai';
+type Tab = Framework | 'test' | 'page';
 interface Prefs { lang: Lang; framework: Framework }
 const DEFAULT_PREFS: Prefs = { lang: 'java', framework: 'selenium' };
 
 const TAB_LABELS: Record<Tab, string> = {
-  selenium: 'Selenium', playwright: 'Playwright', test: 'Test', page: 'POM', ai: 'AI',
+  selenium: 'Selenium', playwright: 'Playwright', test: 'Test', page: 'POM',
 };
 
 const TAB_TITLES: Record<Tab, string> = {
   selenium: 'Selenium locators', playwright: 'Playwright locators', test: 'Test your own locator',
-  page: 'Page Object Model class for the pinned area', ai: 'On-device AI assist',
+  page: 'Page Object Model class for the pinned area',
 };
-
-/** Context sent to the AI helper page. */
-export interface AiContext {
-  lang: Lang;
-  framework: Framework;
-  selection: { describe: string; snippet: string; frames: string[]; locators: { label: string; code: string; count: number }[] } | null;
-  test: { input: string; understood: string; count: number; error?: string; suggestions: string[] } | null;
-}
 
 /** The panel in the top frame: locators, locator tester, Page Object and AI helper. */
 export class Panel {
@@ -57,12 +50,8 @@ export class Panel {
     placeholder: 'Type or paste one locator, e.g. By.xpath("//button[text()=\'Login\']") or page.getByRole(\'button\', { name: \'Login\' })',
   });
   private testOut = h('div', { className: 'pane-out' });
-  private lastTest: TestResult | null = null;
-  private lastSuggestions: string[] = [];
   private testTimer = 0;
 
-  private aiFrame: HTMLIFrameElement | null = null;
-  private aiPort: MessagePort | null = null;
 
   constructor(private agent: Agent) {}
 
@@ -297,8 +286,6 @@ export class Panel {
         return this.renderTest();
       case 'page':
         return this.renderPage();
-      case 'ai':
-        return this.renderAi();
     }
   }
 
@@ -370,10 +357,12 @@ export class Panel {
     const doCopy = () => this.copy(code, copyBtn);
     copyBtn.addEventListener('click', doCopy);
     codeEl.addEventListener('click', doCopy);
-    return h('div', { className: 'row' }, [
+    const row = h('div', { className: 'row' }, [
       h('div', { className: 'meta' }, [h('span', { className: 'label', textContent: loc.label }), ...badges, copyBtn]),
       codeEl,
     ]);
+    if (best) row.append(h('div', { className: 'why', textContent: `Why: ${whyBest(loc)}` }));
+    return row;
   }
 
   // ---- Test locator tab
@@ -391,18 +380,14 @@ export class Panel {
   private runTest(): void {
     const input = this.testInput.value.trim();
     this.testOut.replaceChildren();
-    this.lastSuggestions = [];
     if (!input) {
-      this.lastTest = null;
       this.agent.showMatches([]);
       return;
     }
     const res = testLocator(document, input);
-    this.lastTest = res;
     if (!res.ok) {
       this.agent.showMatches([]);
       this.testOut.append(h('div', { className: 'err-text', textContent: res.error ?? 'Could not read this locator.' }));
-      this.pushAi();
       return;
     }
     const n = res.matches.length;
@@ -428,8 +413,28 @@ export class Panel {
       if (n > 10) list.append(h('div', { className: 'hint', textContent: `and ${n - 10} more` }));
       this.testOut.append(list);
     }
+    const tips = lintLocator(input);
+    if (tips.length) {
+      this.testOut.append(h('div', { className: 'sub', textContent: n ? 'It works, but watch out:' : 'Also:' }));
+      this.testOut.append(h('ul', { className: 'tips' }, tips.map((t) => h('li', { textContent: t }))));
+    }
+    if (n > 1) this.renderUniqueFor(res.matches);
     if (n === 0) this.renderSuggestions(input);
-    this.pushAi();
+  }
+
+  /** When a locator matches several elements, offer a unique one for each of the first few. */
+  private renderUniqueFor(matches: Element[]): void {
+    this.testOut.append(h('div', { className: 'sub', textContent: 'Unique locators for these matches:' }));
+    const fw = this.prefs.framework;
+    for (const el of matches.slice(0, 3)) {
+      const set = generateLocators(el);
+      const loc = set[fw].find((l) => l.count === 1);
+      if (!loc) continue;
+      const row = this.locatorRow(loc, [], false);
+      row.addEventListener('mouseenter', () => this.agent.showMatches([el]));
+      row.addEventListener('mouseleave', () => this.agent.showMatches(matches));
+      this.testOut.append(h('div', { className: 'hint', textContent: describe(el) }), row);
+    }
   }
 
   private renderSuggestions(input: string): void {
@@ -444,7 +449,6 @@ export class Panel {
       const row = this.locatorRow(loc, [], false);
       row.addEventListener('mouseenter', () => this.agent.showMatches([s.element]));
       row.addEventListener('mouseleave', () => this.agent.showMatches([]));
-      this.lastSuggestions.push(formatLocator(loc, this.prefs.lang));
       this.testOut.append(h('div', { className: 'hint', textContent: `${describe(s.element)} (shares: ${s.reasons.slice(0, 4).join(', ')})` }), row);
     }
   }
@@ -475,48 +479,6 @@ export class Panel {
       h('div', { className: 'hint', textContent: notes.join(' ') }),
       h('pre', { className: 'code', textContent: code }),
     );
-  }
-
-  // ---- AI tab
-
-  private renderAi(): void {
-    if (!this.aiFrame) {
-      this.aiFrame = h('iframe', { className: 'ai', src: chrome.runtime.getURL('ai.html'), title: 'AI assist' });
-      this.aiFrame.addEventListener('load', () => {
-        const channel = new MessageChannel();
-        this.aiPort = channel.port1;
-        this.aiFrame!.contentWindow!.postMessage({ __lpAi: 'init' }, new URL(chrome.runtime.getURL('')).origin, [channel.port2]);
-        this.pushAi();
-      });
-    }
-    this.body.append(this.aiFrame);
-    this.pushAi();
-  }
-
-  private aiContext(): AiContext {
-    const sel = this.sel;
-    const fw = this.prefs.framework;
-    return {
-      lang: this.prefs.lang,
-      framework: fw,
-      selection: sel ? {
-        describe: sel.describe,
-        snippet: sel.snippet,
-        frames: sel.frames,
-        locators: sel.set[fw].slice(0, 12).map((l) => ({ label: l.label, code: formatLocator(l, this.prefs.lang, sel.frames), count: l.count })),
-      } : null,
-      test: this.lastTest ? {
-        input: this.testInput.value.trim(),
-        understood: this.lastTest.understood,
-        count: this.lastTest.matches.length,
-        error: this.lastTest.error,
-        suggestions: this.lastSuggestions,
-      } : null,
-    };
-  }
-
-  private pushAi(): void {
-    this.aiPort?.postMessage(this.aiContext());
   }
 
   // ------------------------------------------------------------- copy

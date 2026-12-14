@@ -13,7 +13,7 @@ A Chrome extension for QA engineers. Hover any element on a web page and get rea
 - Shadow DOM: Selenium code goes through getShadowRoot(), Playwright code chains locators.
 - Test locator tab: type any Selenium or Playwright locator (Java, Python or JS/TS) or plain CSS/XPath. It says if it is unique, outlines all matches, and suggests working locators when nothing matches.
 - Page Object tab: pin a form and get a Page Object class with fields and action methods.
-- AI assist tab: explains the best locator and reviews yours with Chrome's built-in on-device AI. No API key, nothing leaves the browser. Everything else works without it.
+- Tips: the best locator says why it is the safest pick, and the Test tab warns about fragile locators (absolute XPath, indexes, generated ids, text()) and offers unique locators when yours matches several elements.
 - Generated ids and CSS-in-JS class names are skipped or ranked low because they change between builds.
 - Language (Java, Python, JS/TS) and tool are remembered. Settings page for defaults and cross-site iframes.
 - Needs no host permissions by default. It only runs on the tab where you click the icon.
@@ -36,7 +36,7 @@ A Chrome extension for QA engineers. Hover any element on a web page and get rea
 - `src/background.ts` injects the picker when you click the icon or press the shortcut.
 - `src/content/` holds the hover overlay and the panel (rendered in a shadow root so page styles cannot leak in).
 - `src/engine/` builds the locators (`generate.ts`), works out ARIA roles and names (`aria.ts`), turns them into code (`format.ts`), finds option groups (`options.ts`), tests typed locators (`tester.ts`), suggests fixes (`fixer.ts`) and builds Page Objects (`pageobject.ts`).
-- `src/ai/` is the AI assist page and `src/options/` the settings page.
+- `src/options/` is the settings page. `src/engine/advice.ts` holds the tips.
 - `public/` holds the manifest and icons.
 
 ## Privacy

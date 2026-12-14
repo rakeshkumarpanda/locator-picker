@@ -1,6 +1,6 @@
 # Locator Picker privacy policy
 
-Last updated: 13 December 2026
+Last updated: 14 December 2026
 
 Locator Picker is a Chrome extension that shows Selenium and Playwright locators for elements on web pages. This policy explains what it does with data.
 
@@ -15,10 +15,6 @@ It stores only your settings (preferred code language and tool) with Chrome's sy
 ## What the extension sends
 
 Nothing. Locator Picker has no server. It does not send page content, locators, settings or any other data to the developer or to anyone else.
-
-## AI features
-
-The AI assist tab uses the AI model built into Chrome (Gemini Nano) through Chrome's Prompt API. The model runs on your computer. The element's HTML and locators you ask about are processed on your device and are not sent to the developer. Chrome may download the model from Google the first time you use it, as described in Google's own terms.
 
 ## Analytics and ads
 

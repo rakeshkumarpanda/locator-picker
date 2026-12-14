@@ -11,7 +11,6 @@ const options = {
   entryPoints: {
     background: 'src/background.ts',
     content: 'src/content/index.ts',
-    ai: 'src/ai/ai.ts',
     options: 'src/options/options.ts',
   },
   outdir: 'dist',

@@ -38,16 +38,5 @@
   "optional_host_permissions": [
     "<all_urls>"
   ],
-  "options_page": "options.html",
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "ai.html",
-        "ai.js"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
-    }
-  ]
+  "options_page": "options.html"
 }
