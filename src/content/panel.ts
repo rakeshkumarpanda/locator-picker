@@ -53,7 +53,8 @@ export class Panel {
   // Test tab state survives tab switches.
   private testInput = h('textarea', {
     className: 'input', spellcheck: false,
-    placeholder: 'Paste or type a locator, e.g.\nBy.xpath("//button[text()=\'Login\']")\npage.getByRole(\'button\', { name: \'Login\' })\n#username',
+    rows: 2,
+    placeholder: 'Type or paste one locator, e.g. By.xpath("//button[text()=\'Login\']") or page.getByRole(\'button\', { name: \'Login\' })',
   });
   private testOut = h('div', { className: 'pane-out' });
   private lastTest: TestResult | null = null;
@@ -112,11 +113,27 @@ export class Panel {
     const close = h('button', { className: 'iconbtn', title: 'Close (Esc)', textContent: '×' });
     close.addEventListener('click', () => this.agent.command({ cmd: 'stop' }));
 
+    // A locator is one line. Long ones wrap visually, but line breaks are never kept.
     this.testInput.addEventListener('input', () => {
+      const v = this.testInput.value;
+      if (/[\r\n]/.test(v)) {
+        const pos = this.testInput.selectionStart;
+        const before = v.slice(0, pos).replace(/\s*[\r\n]+\s*/g, ' ').length;
+        this.testInput.value = v.replace(/\s*[\r\n]+\s*/g, ' ');
+        this.testInput.setSelectionRange(before, before);
+      }
       clearTimeout(this.testTimer);
       this.testTimer = window.setTimeout(() => this.runTest(), 300);
     });
-    this.testInput.addEventListener('keydown', (e) => e.stopPropagation(), true);
+    this.testInput.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      // Enter runs the test at once instead of adding a new line.
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(this.testTimer);
+        this.runTest();
+      }
+    }, true);
 
     const settings = h('button', { className: 'link', textContent: 'Settings' });
     settings.addEventListener('click', () => chrome.runtime.sendMessage({ type: 'openOptions' }));
