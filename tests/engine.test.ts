@@ -49,7 +49,9 @@ describe('selenium locators', () => {
     const { selenium } = generateLocators(document.getElementById('user')!);
     expect(find(selenium, 'By.id')).toMatchObject({ value: 'user', count: 1 });
     expect(find(selenium, 'By.name')).toMatchObject({ value: 'username', count: 1 });
-    expect(find(selenium, 'By.cssSelector')).toMatchObject({ value: '#user', count: 1 });
+    // "#user" would repeat By.id, so CSS shows the next selector.
+    expect(find(selenium, 'By.cssSelector')).toMatchObject({ value: "input[name='username']", count: 1 });
+    expect(selenium.some((l) => l.value === '#user')).toBe(false);
     expect(find(selenium, 'XPath (attribute)')).toMatchObject({ value: "//input[@id='user']", count: 1 });
     expect(find(selenium, 'XPath (absolute)')!.value).toBe('/html/body/main/form/input');
     expect(selenium[0].count).toBe(1);
@@ -71,7 +73,8 @@ describe('selenium locators', () => {
     // The text XPath would find the other "Two" first, so it is left out.
     expect(find(selenium, 'XPath (text)')).toBeUndefined();
     expect(find(selenium, 'XPath (sibling)')).toMatchObject({ value: "//li[normalize-space()='Two']/following-sibling::li[1]", count: 1 });
-    expect(find(selenium, 'XPath (relative)')).toMatchObject({ value: "//ul[contains(@class,'items')]/li[3]", count: 1 });
+    // The sibling XPath is already unique, so no positional relative XPath is added.
+    expect(find(selenium, 'XPath (relative)')).toBeUndefined();
   });
 
   it('skips CSS-in-JS class names', () => {

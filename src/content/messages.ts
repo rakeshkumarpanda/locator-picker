@@ -1,5 +1,7 @@
 import type { OptionGroup } from '../engine/options';
 import type { PageModel } from '../engine/pageobject';
+import { getAccessibleName } from '../engine/aria';
+import { cleanName, normalizeText } from '../engine/dom';
 import type { LocatorSet } from '../engine/types';
 
 /** What a frame reports about the element under the mouse or the pinned element. */
@@ -33,13 +35,30 @@ export function isFrameMessage(data: unknown): data is FrameMessage {
   return typeof data === 'object' && data !== null && typeof (data as { __lp?: unknown }).__lp === 'string';
 }
 
-/** Short description like button#login.btn.primary */
+const KIND: Record<string, string> = {
+  a: 'link', button: 'button', select: 'dropdown', textarea: 'text area', img: 'image', form: 'form',
+  label: 'label', li: 'list item', ul: 'list', ol: 'list', table: 'table', tr: 'table row', td: 'table cell',
+  th: 'table header', h1: 'heading', h2: 'heading', h3: 'heading', h4: 'heading', h5: 'heading', h6: 'heading',
+  iframe: 'iframe', option: 'option', nav: 'navigation', p: 'paragraph', span: 'text', div: 'block',
+};
+
+const INPUT_KIND: Record<string, string> = {
+  checkbox: 'checkbox', radio: 'radio button', submit: 'button', button: 'button', reset: 'button',
+  password: 'password field', email: 'email field', number: 'number field', search: 'search field',
+  date: 'date field', file: 'file upload', range: 'slider', tel: 'phone field',
+};
+
+/**
+ * Plain description of an element, e.g. 'text field "First name"' or 'button "Sign in"'.
+ * It deliberately does not look like a CSS selector, so nobody mistakes it for a locator.
+ */
 export function describe(el: Element): string {
-  let s = el.tagName.toLowerCase();
-  if (el.id) s += `#${el.id}`;
-  const classes = Array.from(el.classList).slice(0, 3);
-  if (classes.length) s += '.' + classes.join('.');
-  return s;
+  const tag = el.tagName.toLowerCase();
+  const kind = tag === 'input'
+    ? INPUT_KIND[(el.getAttribute('type') || 'text').toLowerCase()] ?? 'text field'
+    : KIND[tag] ?? `<${tag}>`;
+  const name = cleanName(getAccessibleName(el) || el.getAttribute('placeholder') || normalizeText(el.textContent));
+  return name ? `${kind} "${name.length > 40 ? name.slice(0, 40) + '...' : name}"` : kind;
 }
 
 export function h<K extends keyof HTMLElementTagNameMap>(

@@ -25,7 +25,7 @@ describe('attribute CSS', () => {
     // Elements with several attributes get extra attribute selectors too.
     document.body.insertAdjacentHTML('beforeend', '<button id="ok" value="ok" data-action="confirm">OK</button>');
     const more = generateLocators(document.getElementById('ok')!).selenium.filter((l) => l.strategy === 'css').map((l) => l.label + ' ' + l.value);
-    expect(more).toEqual(['By.cssSelector #ok', "By.cssSelector (value) button[value='ok']", "By.cssSelector (data-action) button[data-action='confirm']"]);
+    expect(more).toEqual(["By.cssSelector button[value='ok']", "By.cssSelector (data-action) button[data-action='confirm']"]);
     document.getElementById('ok')!.remove();
   });
 });

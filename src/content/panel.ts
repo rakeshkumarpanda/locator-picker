@@ -403,7 +403,7 @@ export class Panel {
     if (n) {
       const list = h('div', { className: 'mlist' });
       res.matches.slice(0, 10).forEach((el, i) => {
-        const item = h('div', { className: 'mitem', textContent: `${i + 1}. ${describe(el)}  ${(el.textContent ?? '').trim().slice(0, 40)}` });
+        const item = h('div', { className: 'mitem', textContent: `${i + 1}. ${describe(el)}` });
         item.addEventListener('mouseenter', () => this.agent.showMatches([el]));
         item.addEventListener('mouseleave', () => this.agent.showMatches(res.matches));
         list.append(item);

@@ -40,6 +40,11 @@ export function xpathLiteral(value: string): string {
   return `concat(${parts.join(`, "'", `)})`;
 }
 
+/** Drop a trailing required marker or colon from a label: "First name *" -> "First name". */
+export function cleanName(text: string): string {
+  return text.replace(/[\s*:]+$/, '').trim();
+}
+
 export function normalizeText(text: string | null | undefined): string {
   return (text ?? '').replace(/\s+/g, ' ').trim();
 }

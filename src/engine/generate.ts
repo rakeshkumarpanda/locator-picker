@@ -1,6 +1,6 @@
 import { getAccessibleName, getLabelText, getRole } from './aria';
 import {
-  TEST_ID_ATTRS, countCss, countXPath, cssEscape, cssString,
+  TEST_ID_ATTRS, cleanName, countCss, countXPath, cssEscape, cssString,
   looksDynamic, normalizeText, xpathLiteral,
 } from './dom';
 import { deepElements, scopeOf, type Root } from './scope';
@@ -316,21 +316,39 @@ export function xpathVariants(el: Element, doc: Document): XPathVariant[] {
   if (attrUnique) push('XPath (attribute)', 'xpathAttr', attrUnique);
 
   const text = shortText(el);
+  let textUnique = false;
   if (text) {
-    push('XPath (text)', 'xpathText', `//${tag}[normalize-space()=${xpathLiteral(text)}]`);
-    push('XPath (contains text)', 'xpathContains', `//${tag}[contains(normalize-space(),${xpathLiteral(text)})]`);
+    const exact = `//${tag}[normalize-space()=${xpathLiteral(text)}]`;
+    push('XPath (text)', 'xpathText', exact);
+    textUnique = countXPath(doc, exact) === 1;
+    // contains() only adds something when it uses part of a longer text.
+    const words = text.split(' ');
+    if (words.length > 3) {
+      push('XPath (contains text)', 'xpathContains', `//${tag}[contains(normalize-space(),${xpathLiteral(words.slice(0, 3).join(' '))})]`);
+    }
   }
 
-  // Form control found through its visible label.
+  // Form control found through its visible label. A required marker like " *" is left out.
+  let viaLabel: Element | null = null;
   if (['input', 'select', 'textarea'].includes(tag)) {
+    const labelTest = (t: string) => {
+      const clean = cleanName(t);
+      return clean === t ? `normalize-space()=${xpathLiteral(t)}` : `starts-with(normalize-space(),${xpathLiteral(clean)})`;
+    };
     const wrap = el.closest('label');
     const wrapText = wrap ? normalizeText(wrap.textContent) : '';
-    if (wrap && wrapText) push('XPath (label)', 'xpathLabel', `//label[normalize-space()=${xpathLiteral(wrapText)}]//${tag}`);
+    if (wrap && wrapText) {
+      push('XPath (label)', 'xpathLabel', `//label[${labelTest(wrapText)}]//${tag}`);
+      viaLabel = wrap;
+    }
     const id = attr(el, 'id');
-    if (id) {
+    if (id && !viaLabel) {
       const label = Array.from(doc.querySelectorAll('label')).find((l) => l.getAttribute('for') === id);
       const lt = label ? normalizeText(label.textContent) : '';
-      if (lt) push('XPath (label)', 'xpathLabel', `//label[normalize-space()=${xpathLiteral(lt)}]/following::${tag}[1]`);
+      if (label && lt) {
+        push('XPath (label)', 'xpathLabel', `//label[${labelTest(lt)}]/following::${tag}[1]`);
+        viaLabel = label;
+      }
     }
   }
 
@@ -341,21 +359,22 @@ export function xpathVariants(el: Element, doc: Document): XPathVariant[] {
     if (prefix) push('XPath (starts-with)', 'xpathStartsWith', `//${tag}[starts-with(@id,${xpathLiteral(prefix)})]`);
   }
 
-  // Next to a sibling with known text, e.g. a table cell after a name cell.
+  // Next to a sibling with known text, e.g. a table cell after a name cell. Skipped when that sibling is the label already used.
   const prev = el.previousElementSibling;
   const prevText = prev ? shortText(prev) : null;
-  if (prev && prevText) {
+  if (prev && prevText && prev !== viaLabel) {
     push('XPath (sibling)', 'xpathSibling', `//${tagOf(prev)}[normalize-space()=${xpathLiteral(prevText)}]/following-sibling::${tag}[1]`);
   }
 
-  // Closest ancestor with a unique attribute, then text or position.
+  // Closest ancestor with a unique attribute. Only needed when nothing simpler is unique.
+  const haveUnique = () => out.some((v) => countXPath(doc, v.value) === 1);
   let cur = el.parentElement;
   const steps = [xpathStep(el)];
-  while (cur && cur.tagName.toLowerCase() !== 'html') {
+  while (cur && cur.tagName.toLowerCase() !== 'html' && !haveUnique()) {
     const anchor = uniqueAttrXPath(cur, doc);
     if (anchor) {
-      if (text) push('XPath (ancestor + text)', 'xpathAncestorText', `${anchor}//${tag}[normalize-space()=${xpathLiteral(text)}]`);
-      push('XPath (relative)', 'xpathRelative', `${anchor}/${steps.join('/')}`);
+      if (text && !textUnique) push('XPath (ancestor + text)', 'xpathAncestorText', `${anchor}//${tag}[normalize-space()=${xpathLiteral(text)}]`);
+      if (!haveUnique()) push('XPath (relative)', 'xpathRelative', `${anchor}/${steps.join('/')}`);
       break;
     }
     steps.unshift(xpathStep(cur));
@@ -400,7 +419,14 @@ function seleniumLocators(el: Element, root: Root, css: string, xpaths: XPathVar
     add('className', 'By.className', best.c, best.n, SCORE.className);
   }
 
-  for (const v of cssVariants(el, root)) add('css', v.label, v.value, countCss(root, v.value), cssScore(v.value));
+  // CSS "#id" says the same as By.id, so show other CSS selectors instead when there are any.
+  let variants = cssVariants(el, root);
+  const idUnique = id && !looksDynamic(id) && countCss(root, `[id=${cssString(id)}]`) === 1;
+  if (idUnique && variants.length > 1) {
+    variants = variants.filter((v) => v.value !== `#${cssEscape(id!)}`);
+    variants[0] = { ...variants[0], label: 'By.cssSelector' };
+  }
+  for (const v of variants) add('css', v.label, v.value, countCss(root, v.value), cssScore(v.value));
   const doc = el.ownerDocument;
   for (const x of xpaths) add('xpath', x.label, x.value, countXPath(doc, x.value), SCORE[x.kind] ?? 40);
   add('tagName', 'By.tagName', tag, countCss(root, tag), SCORE.tagName);
@@ -426,6 +452,20 @@ function pickExact(values: string[], target: string): { exact: boolean; count: n
   return strict < loose ? { exact: true, count: strict } : { exact: false, count: loose };
 }
 
+/**
+ * Like pickExact, but drops a trailing required marker ("First name *" -> "First name").
+ * Playwright matches substrings by default, so the shorter text still finds the element.
+ */
+function matchName(values: string[], name: string): { value: string; exact: boolean; count: number } {
+  const clean = cleanName(name);
+  if (clean && clean !== name) {
+    const c = ci(clean);
+    const count = values.filter((v) => ci(v).includes(c)).length;
+    if (count === 1) return { value: clean, exact: false, count };
+  }
+  return { value: name, ...pickExact(values, name) };
+}
+
 function playwrightLocators(
   el: Element, doc: Document, root: Root, ctx: Context, css: string, xpaths: XPathVariant[], closed: boolean,
 ): Locator[] {
@@ -449,8 +489,8 @@ function playwrightLocators(
       const name = getAccessibleName(el);
       const sameRole = all.filter((e) => ctx.role(e) === role && !ctx.isHidden(e));
       if (name) {
-        const { exact, count } = pickExact(sameRole.map(getAccessibleName), name);
-        add({ strategy: 'role', label: 'getByRole', value: role, name, exact, count, score: SCORE.role });
+        const { value: shown, exact, count } = matchName(sameRole.map(getAccessibleName), name);
+        add({ strategy: 'role', label: 'getByRole', value: role, name: shown, exact, count, score: SCORE.role });
       } else {
         add({ strategy: 'role', label: 'getByRole', value: role, count: sameRole.length, score: SCORE.role - 30 });
       }
@@ -461,8 +501,8 @@ function playwrightLocators(
       if (label) {
         const controls = all.filter((c) => ['INPUT', 'TEXTAREA', 'SELECT'].includes(c.tagName));
         const labels = controls.map((c) => getLabelText(c) || normalizeText(c.getAttribute('aria-label')));
-        const { exact, count } = pickExact(labels, label);
-        add({ strategy: 'label', label: 'getByLabel', value: label, exact, count, score: SCORE.label });
+        const { value: shown, exact, count } = matchName(labels, label);
+        add({ strategy: 'label', label: 'getByLabel', value: shown, exact, count, score: SCORE.label });
       }
     }
 

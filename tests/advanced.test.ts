@@ -105,3 +105,30 @@ describe('frames', () => {
     expect(formatLocator(pw, 'js', ['#outer'])).toBe(`page.frameLocator('#outer').getByRole('button', { name: 'Pay' })`);
   });
 });
+
+describe('required markers and repeats', () => {
+  beforeEach(() => {
+    document.body.innerHTML = `
+      <form><label for="firstName">First name *</label><input id="firstName" class="input" placeholder="Enter first name" data-testid="input-first-name">
+      <label for="lastName">Last name *</label><input id="lastName" class="input"></form>
+      <p>Welcome back to the store, Rakesh</p>`;
+  });
+
+  it('drops " *" from labels and names', () => {
+    const set = generateLocators(document.getElementById('firstName')!);
+    expect(find(set.playwright, 'getByLabel')).toMatchObject({ value: 'First name', exact: false, count: 1 });
+    expect(find(set.playwright, 'getByRole')).toMatchObject({ name: 'First name', count: 1 });
+    expect(find(set.selenium, 'XPath (label)')).toMatchObject({
+      value: "//label[starts-with(normalize-space(),'First name')]/following::input[1]", count: 1,
+    });
+  });
+
+  it('does not repeat the same locator in another form', () => {
+    const { selenium } = generateLocators(document.getElementById('firstName')!);
+    expect(selenium.some((l) => l.value === '#firstName')).toBe(false);
+    expect(find(selenium, 'XPath (sibling)')).toBeUndefined();
+    expect(find(selenium, 'XPath (relative)')).toBeUndefined();
+    const p = generateLocators(document.querySelector('p')!).selenium;
+    expect(find(p, 'XPath (contains text)')!.value).toBe("//p[contains(normalize-space(),'Welcome back to')]");
+  });
+});

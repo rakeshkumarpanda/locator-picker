@@ -73,3 +73,14 @@ describe('broken locator fixer', () => {
     expect(u[0].element.id).toBe('user');
   });
 });
+
+import { describe as describeEl } from '../src/content/messages';
+
+describe('element description', () => {
+  it('reads like words, not like a CSS selector', () => {
+    document.body.innerHTML = `<label for="f">First name *</label><input id="f" class="input"><button class="btn">Sign in</button><select aria-label="Country"></select>`;
+    expect(describeEl(document.getElementById('f')!)).toBe('text field "First name"');
+    expect(describeEl(document.querySelector('button')!)).toBe('button "Sign in"');
+    expect(describeEl(document.querySelector('select')!)).toBe('dropdown "Country"');
+  });
+});
