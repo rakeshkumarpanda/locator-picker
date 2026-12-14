@@ -21,7 +21,7 @@ A Chrome extension for QA engineers. Hover any element on a web page and get rea
 ## Install
 
 ### From the download (no coding needed)
-1. Open the [latest release](https://github.com/rakeshkumarpanda/locator-picker/releases/latest) and download `locator-picker-<version>.zip`.
+1. Download [locator-picker-1.0.0.zip](https://github.com/rakeshkumarpanda/locator-picker/raw/main/download/locator-picker-1.0.0.zip) (it is in the `download` folder of this repository).
 2. Unzip it into a folder you will keep, for example `Documents/locator-picker`.
 3. Open `chrome://extensions` in Chrome and turn on **Developer mode** (top right).
 4. Click **Load unpacked** and choose the unzipped folder (the one that contains `manifest.json`).
