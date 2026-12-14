@@ -57,8 +57,12 @@ export function describe(el: Element): string {
   const kind = tag === 'input'
     ? INPUT_KIND[(el.getAttribute('type') || 'text').toLowerCase()] ?? 'text field'
     : KIND[tag] ?? `<${tag}>`;
-  const name = cleanName(getAccessibleName(el) || el.getAttribute('placeholder') || normalizeText(el.textContent));
-  return name ? `${kind} "${name.length > 40 ? name.slice(0, 40) + '...' : name}"` : kind;
+  if (tag === 'html' || tag === 'body') return 'whole page';
+  // Visible text only (innerText skips <style> and <script>), and only when it is short enough to be a name.
+  const raw = normalizeText((el as HTMLElement).innerText ?? el.textContent);
+  const text = raw.length <= 60 ? raw : '';
+  const name = cleanName(getAccessibleName(el) || el.getAttribute('placeholder') || text);
+  return name && name.length <= 80 ? `${kind} "${name.length > 40 ? name.slice(0, 40) + '...' : name}"` : kind;
 }
 
 export function h<K extends keyof HTMLElementTagNameMap>(

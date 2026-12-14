@@ -84,3 +84,12 @@ describe('element description', () => {
     expect(describeEl(document.querySelector('select')!)).toBe('dropdown "Country"');
   });
 });
+
+describe('element description of big blocks', () => {
+  it('does not dump page text or CSS', () => {
+    document.head.innerHTML = '<style>body{margin:0}</style>';
+    document.body.innerHTML = `<div id="wrap"><p>${'Long text '.repeat(20)}</p></div>`;
+    expect(describeEl(document.documentElement)).toBe('whole page');
+    expect(describeEl(document.getElementById('wrap')!)).toBe('block');
+  });
+});
