@@ -20,17 +20,23 @@ A Chrome extension for QA engineers. Hover any element on a web page and get rea
 
 ## Install
 
-### From the download (no coding needed)
-1. Download [locator-picker-1.0.0.zip](https://github.com/rakeshkumarpanda/locator-picker/raw/main/download/locator-picker-1.0.0.zip) (it is in the `download` folder of this repository).
-2. Unzip it into a folder you will keep, for example `Documents/locator-picker`.
-3. Open `chrome://extensions` in Chrome and turn on **Developer mode** (top right).
-4. Click **Load unpacked** and choose the unzipped folder (the one that contains `manifest.json`).
-5. Pin Locator Picker from the puzzle icon in the toolbar.
+### Option 1: download the whole repository (easiest)
+1. On this page click the green **Code** button, then **Download ZIP**, and unzip it.
+2. Open `chrome://extensions` in Chrome and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and choose the **`extension`** folder inside the unzipped `locator-picker-main` folder.
+   Do not choose `locator-picker-main` itself. That is the source code and Chrome will say "Manifest file is missing".
+4. Pin Locator Picker from the puzzle icon in the toolbar.
+
+### Option 2: download only the extension
+1. Download [locator-picker-1.0.0.zip](https://github.com/rakeshkumarpanda/locator-picker/raw/main/download/locator-picker-1.0.0.zip) and unzip it into a folder you will keep.
+2. In `chrome://extensions` click **Load unpacked** and choose the unzipped folder (it has `manifest.json` directly inside).
 
 ### From source
 1. `npm install`
 2. `npm run build`
 3. Load the `dist` folder with **Load unpacked** as above.
+
+To refresh the `extension` folder and the zip in `download` after a change, run `npm run release`.
 
 ## Use it
 
